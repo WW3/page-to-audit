@@ -68,7 +68,7 @@
           <input type="hidden" id="input2" value="https://www.amazon.com/dp/B01L8JJ80E/ref=twister_B0BZR4ZCRW?_encoding=UTF8&th=1&psc=1">
         </div>
         <div class="item edit">
-          <button type="button" id="button1" aria-describedby="input1">edit</button>
+          <button type="button" id="button1">edit</button>
         </div>
       </div>
       <div id="url_status"></div>
@@ -82,20 +82,20 @@
     elem_input.addEventListener("keyup", revertEditable);
     async function urlExists(url) {
       if (!url || !url.trim()) {
-        url_status.textContent = "invalid URI";
+        url_status.textContent = "invalid URL";
         return false;
       }
       try {
         const res = await fetch(url, { method: "HEAD" });
         if (res.ok) {
-          url_status.textContent = "valid URI";
+          url_status.textContent = "valid URL";
           return true;   // true if status is 200–299
         } else {
-          url_status.textContent = "invalid URI";
+          url_status.textContent = "invalid URL";
           return false;  // 404, 500, etc.
         }
       } catch (e) {
-        url_status.textContent = "invalid URI";
+        url_status.textContent = "invalid URL";
         return false;    // network error, DNS error, etc.
       }
     }
@@ -109,7 +109,7 @@
       } else { // save
         const isValid = await urlExists(elem_input.value);
         if (isValid) {
-          // navigate the parent tab (audited site) to the new URI
+          // navigate the parent tab (audited site) to the new URL
           //window.opener.location.href = elem_input.value;
           elem_button.textContent = "edit";
           elem_input.setAttribute("readonly", true);
