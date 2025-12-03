@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL To Audit</title>
+    <style>
+        * {
+          box-sizing: border-box;
+        }
+        main {
+          padding: 3rem;
+        }
+        .flex {
+          display: flex;
+          outline: solid 1px #666;
+          max-width: 75vw;
+          padding-block: .25rem;
+          padding-inline: .25rem;
+          &:focus-within {
+              outline-color: black;
+              outline-width: 2px;
+          }
+          & .item.input {
+              flex-grow: 1;
+          }
+          & input {
+            /*background-color: #f8f8f8;*/
+            border: none;
+            display: block;
+            line-height: 2;
+            width: 100%;
+            text-overflow: ellipsis;
+            &:focus {
+              outline: none;
+            }
+          }
+          & .item.edit {
+            align-self: center;
+          }
+          & button {
+            border: none;
+            text-decoration: underline;
+            background: none;
+            color: blue;
+            cursor: pointer;
+            line-height: 1.5;
+            &:focus, &:hover {
+              color: black;
+              border: solid 1px currentcolor;
+              text-decoration: none;
+            }
+          }
+        }
+    </style>
+</head>
+<body>
+    <main>
+      <h1 id="heading1">Page to audit</h1>
+      <div class="flex">
+        <div class="item input">
+          <input readonly id="input1" type="url" 
+                  aria-labelledby="heading1" 
+                  aria-describedby="url_status" 
+                  value="https://www.amazon.com/dp/B01L8JJ80E/ref=twister_B0BZR4ZCRW?_encoding=UTF8&th=1&psc=1"  
+                  title="https://www.amazon.com/dp/B01L8JJ80E/ref=twister_B0BZR4ZCRW?_encoding=UTF8&th=1&psc=1">
+          
+          <input type="hidden" id="input2" value="https://www.amazon.com/dp/B01L8JJ80E/ref=twister_B0BZR4ZCRW?_encoding=UTF8&th=1&psc=1">
+        </div>
+        <div class="item edit">
+          <button type="button" id="button1" aria-describedby="input1">edit</button>
+        </div>
+      </div>
+      <div id="url_status"></div>
+    </main>    
+<script>
+    const elem_button = document.getElementById("button1");
+    const elem_input = document.getElementById("input1");
+    const url_status = document.getElementById("url_status");
+    const input_hidden = document.getElementById("input2");
+    elem_button.addEventListener("click", toggleEditable);
+    elem_input.addEventListener("keyup", revertEditable);
+    async function urlExists(url) {
+      if (!url || !url.trim()) {
+        url_status.textContent = "invalid URI";
+        return false;
+      }
+      try {
+        const res = await fetch(url, { method: "HEAD" });
+        if (res.ok) {
+          url_status.textContent = "valid URI";
+          return true;   // true if status is 200–299
+        } else {
+          url_status.textContent = "invalid URI";
+          return false;  // 404, 500, etc.
+        }
+      } catch (e) {
+        url_status.textContent = "invalid URI";
+        return false;    // network error, DNS error, etc.
+      }
+    }
+    async function toggleEditable (e) {
+      let isReadonly = elem_input.readOnly;
+      
+      if (isReadonly) { //edit
+        elem_input.removeAttribute("readonly");
+        elem_input.focus();
+        elem_button.textContent = "save";
+      } else { // save
+        const isValid = await urlExists(elem_input.value);
+        if (isValid) {
+          // navigate the parent tab (audited site) to the new URI
+          //window.opener.location.href = elem_input.value;
+          elem_button.textContent = "edit";
+          elem_input.setAttribute("readonly", true);
+          elem_input.title = elem_input.value;
+          input_hidden.value = elem_input.value;
+          elem_button.focus();
+        } else {
+          elem_input.focus();
+        }
+      }
+    }
+    function revertEditable (e) {
+      if (e.key === "Escape") {
+        elem_input.value = input_hidden.value;
+        elem_button.textContent = "edit";
+        elem_input.title = input_hidden.value;
+        elem_input.setAttribute("readonly", true);
+        elem_button.focus();       
+      }
+    }
+</script>
+</body>
+</html>
