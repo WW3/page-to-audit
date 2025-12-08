@@ -59,7 +59,7 @@
       <h1 id="heading1">Page to audit</h1>
       <div class="flex">
         <div class="item input">
-          <input readonly id="input1" type="url" 
+          <input readonly id="input1" type="url" tabindex="-1"
                   aria-labelledby="heading1" 
                   aria-describedby="url_status" 
                   value="https://www.amazon.com/dp/B01L8JJ80E/ref=twister_B0BZR4ZCRW?_encoding=UTF8&th=1&psc=1"  
@@ -104,6 +104,7 @@
       
       if (isReadonly) { //edit
         elem_input.removeAttribute("readonly");
+        elem_input.removeAttribute("tabindex");
         elem_input.focus();
         elem_button.textContent = "save";
       } else { // save
@@ -113,6 +114,7 @@
           //window.opener.location.href = elem_input.value;
           elem_button.textContent = "edit";
           elem_input.setAttribute("readonly", true);
+          elem_input.setAttribute("tabindex", "-1");
           elem_input.title = elem_input.value;
           input_hidden.value = elem_input.value;
           elem_button.focus();
@@ -127,6 +129,7 @@
         elem_button.textContent = "edit";
         elem_input.title = input_hidden.value;
         elem_input.setAttribute("readonly", true);
+        elem_input.setAttribute("tabindex", "-1");
         elem_button.focus();       
       }
     }
